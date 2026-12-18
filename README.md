@@ -1,0 +1,148 @@
+# selfqr
+
+**Kendi dinamik QR oluşturucun. Sunucu yok, alan adı yok, ücret yok.**
+*Your own dynamic QR generator. No server, no domain, no cost.* — [English below](#english)
+
+QR'ı bir kere bas, içeriğini istediğin zaman değiştir. Kullanım limiti, son kullanma tarihi, okutma sayacı, ortada kendi logon.
+Site **GitHub Pages**'te, veriler senin ücretsiz **Neon** Postgres veritabanında durur.
+
+<p align="center">
+  <img src="docs/screenshot-create.png" alt="selfqr panel" width="720">
+</p>
+
+## Özellikler
+
+- **5 QR tipi:** Metin (kalın, italik, liste), Web sitesi, VCard (rehbere ekle), Toplantı (takvime ekle), Uygulama (iPhone'u App Store'a, Android'i Google Play'e yönlendirir)
+- **Dinamik:** QR'ın içinde sadece kısa bir link var. Hedefi sonradan değiştirirsen basılı QR da yeni yere gider.
+- **Kullanım limiti ve son kullanma tarihi**, **okutma sayacı**
+- **Ortada logo**, QR rengi ve arka planı. PNG ve SVG indirme.
+- **Panele sadece sen girersin.** İlk giriş yapan hesap kurulumun sahibi olur.
+- **DataGrip / psql** ile kendi veritabanına doğrudan bağlanabilirsin.
+- Türkçe ve İngilizce arayüz (tarayıcı diline göre)
+
+## Nasıl çalışıyor?
+
+```
+ QR okutulur ──► kullaniciadin.github.io/selfqr/r/?kod   (GitHub Pages, statik sayfa)
+                         │
+                         ▼  HTTPS
+                 Neon Data API ──► selfqr_resolve('kod')  (limit, süre, sayaç)
+                         │
+                         ▼
+                 hedefe yönlendir / kartı göster
+```
+
+Arada senin yönettiğin bir sunucu yok. Neon'un Data API'si veritabanını doğrudan HTTPS ile açıyor. Güvenliği Postgres'in kendisi sağlıyor: QR okutan kişi tabloyu göremez, sadece `selfqr_resolve` fonksiyonunu çağırabilir. Panel ise satır düzeyinde güvenlik (RLS) ile sadece sahibine açık.
+
+---
+
+## Kurulum (yaklaşık 10 dakika)
+
+### 1. Repoyu fork'la
+
+Sağ üstteki **Fork** butonuna bas. Repo adını değiştirebilirsin, site adresi ona göre olur.
+
+### 2. Ücretsiz Neon projesi aç
+
+1. [console.neon.tech](https://console.neon.tech) adresinden kayıt ol (GitHub ile giriş yeterli, kart istemiyor).
+2. **New project** → bir isim ver → sana yakın bir bölge seç (ör. *AWS Europe Central (Frankfurt)*) → **Create**.
+
+### 3. Data API'yi ve Neon Auth'u aç
+
+1. Projende soldan **Data API**'ye gir.
+2. **Use Neon Auth** kutusunu işaretle. *Grant public schema access* kutusu **gerekmez**, izinleri kurulum dosyası veriyor.
+3. **Enable Data API**'ye bas.
+4. Çıkan **API URL**'yi kopyala. Şuna benzer:
+   `https://ep-xxxx.apirest.c-2.eu-central-1.aws.neon.tech/neondb/rest/v1`
+
+### 4. Veritabanını kur
+
+1. Soldan **SQL Editor**'a gir.
+2. Bu repodaki [`db/setup.sql`](db/setup.sql) dosyasının tamamını kopyalayıp yapıştır → **Run**.
+
+Dosyayı tekrar çalıştırmak güvenlidir, sadece eksik olanları oluşturur.
+
+### 5. Siteni Neon Auth'a tanıt
+
+**Auth → Configuration → Domains → Add domain** kısmına sitenin adresini ekle:
+
+```
+https://KULLANICI_ADIN.github.io
+```
+
+### 6. GitHub'da ayarları yap
+
+Fork'ladığın repoda:
+
+1. **Settings → Secrets and variables → Actions → Variables** sekmesi → **New repository variable**
+   - Name: `NEON_DATA_API_URL`
+   - Value: 3. adımda kopyaladığın API URL
+2. **Settings → Pages → Build and deployment → Source:** **GitHub Actions**
+3. **Actions** sekmesi → **Deploy to GitHub Pages** → **Run workflow**
+
+Birkaç dakika sonra siten `https://KULLANICI_ADIN.github.io/selfqr/` adresinde hazır olur.
+
+### 7. Sahiplen
+
+Siteyi aç → **Hesap oluştur** → e-posta ve şifre gir. Panele ilk giren hesap kurulumun sahibi olur, başka hesaplar hiçbir şey göremez ve değiştiremez.
+
+Bitti. 🎉
+
+---
+
+## DataGrip ile bağlanmak
+
+Neon'da projende **Connect** butonuna bas, bağlantı bilgilerini (host, kullanıcı, şifre) DataGrip'te yeni bir **PostgreSQL** bağlantısına gir. SSL modunu `require` yap. Tablolar:
+
+| Tablo | Ne var? |
+|---|---|
+| `qr_codes` | QR'lar: kod, tip, içerik (`payload`), limit, son tarih, okutma sayısı |
+| `selfqr_settings` | Logo ve renkler |
+| `selfqr_owner` | Kurulumun sahibi olan hesabın kimliği |
+
+## Ücretsiz plan yeter mi?
+
+Fazlasıyla. Neon'un ücretsiz planı proje başına 1 GB depolama veriyor, kart istemiyor ve limit aşılsa bile ücret çıkarmıyor. Veritabanı 5 dakika boşta kalınca uyur, okutulduğunda yarım saniyenin altında kendiliğinden uyanır. GitHub Pages da açık repolar için ücretsizdir.
+
+## Yerelde geliştirme
+
+```bash
+npm install
+cp .env.example .env.local   # API URL'ni yaz
+npm run dev
+```
+
+`localhost` adresleri Neon Auth'ta önceden izinlidir.
+
+## Sorun giderme
+
+- **Site kurulum rehberini gösteriyor:** `NEON_DATA_API_URL` değişkeni yok ya da yanlış. Değişkeni düzeltip workflow'u yeniden çalıştır.
+- **Giriş yapamıyorum / "invalid origin":** 5. adımdaki domain eksik.
+- **QR okutunca "açılamadı" diyor:** `db/setup.sql` çalıştırılmamış olabilir.
+- **"Bu kurulumun sahibi başka biri":** Başka bir hesapla sahiplenilmiş. Sahipliği sıfırlamak için SQL Editor'da `delete from selfqr_owner;` çalıştır.
+
+---
+
+<a id="english"></a>
+
+## English
+
+selfqr is a self-hosted, serverless dynamic QR code generator. The site runs on **GitHub Pages**; your data lives in your own free **Neon** Postgres database, accessed directly from the browser through the Neon Data API. Postgres permissions and row-level security keep it safe: scanners can only call the `selfqr_resolve` function, and only the owner can see or change QR codes.
+
+**Features:** text / website / vCard / meeting / app-store QR types, editable targets, usage limits, expiry dates, scan counts, center logo, PNG/SVG export, owner-only panel, English and Turkish UI.
+
+### Setup (~10 minutes)
+
+1. **Fork** this repo.
+2. Create a free project at [console.neon.tech](https://console.neon.tech).
+3. **Data API** → tick **Use Neon Auth** → **Enable Data API** → copy the **API URL**.
+4. **SQL Editor** → paste [`db/setup.sql`](db/setup.sql) → **Run**.
+5. **Auth → Configuration → Domains** → add `https://YOUR_USERNAME.github.io`.
+6. In your fork: **Settings → Secrets and variables → Actions → Variables** → add `NEON_DATA_API_URL` = your API URL. Then **Settings → Pages → Source: GitHub Actions**, and run the **Deploy to GitHub Pages** workflow.
+7. Open `https://YOUR_USERNAME.github.io/selfqr/`, create an account. The first account to sign in becomes the owner.
+
+Connect with DataGrip or psql using the connection details from Neon's **Connect** button.
+
+## License
+
+[MIT](LICENSE)

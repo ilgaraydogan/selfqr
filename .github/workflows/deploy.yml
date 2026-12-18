@@ -1,0 +1,65 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Check configuration
+        run: |
+          if [ -z "${{ vars.NEON_DATA_API_URL }}" ]; then
+            echo "::warning::NEON_DATA_API_URL repository variable is not set. The site will show the setup guide. See README."
+          fi
+
+      - name: Build
+        env:
+          VITE_NEON_DATA_API_URL: ${{ vars.NEON_DATA_API_URL }}
+          VITE_NEON_AUTH_URL: ${{ vars.NEON_AUTH_URL }}
+        run: |
+          REPO="${{ github.event.repository.name }}"
+          OWNER="${{ github.repository_owner }}"
+          # user.github.io repos are served from the root, project repos from /<repo>/
+          if [ "$(echo "$REPO" | tr '[:upper:]' '[:lower:]')" = "$(echo "$OWNER" | tr '[:upper:]' '[:lower:]').github.io" ]; then
+            export VITE_BASE="/"
+          else
+            export VITE_BASE="/$REPO/"
+          fi
+          npm run build
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
