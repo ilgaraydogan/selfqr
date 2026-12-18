@@ -86,7 +86,19 @@ Birkaç dakika sonra siten `https://KULLANICI_ADIN.github.io/selfqr/` adresinde 
 
 Siteyi aç → **Hesap oluştur** → e-posta ve şifre gir. Panele ilk giren hesap kurulumun sahibi olur, başka hesaplar hiçbir şey göremez ve değiştiremez.
 
+### 8. (Önerilir) Yeni kayıtları kapat
+
+Neon'da **Settings → Better Auth → Sign-up with Email** anahtarını kapat. Sen giriş yapmaya devam edersin ama kimse yeni hesap açamaz.
+
 Bitti. 🎉
+
+## Güvenlik nasıl sağlanıyor?
+
+Kod açık ama veri açık değil. QR'lar, hesaplar ve şifreler repoda değil, senin Neon veritabanında. Sitedeki API adresi bir şifre değil; kimin neye erişeceğine Postgres karar veriyor:
+
+- QR okutan kişi Neon Auth'tan kısa ömürlü **anonim** bir token alır. Bu token sadece `selfqr_resolve('kod')` fonksiyonunu çalıştırabilir, tabloyu okuyamaz.
+- Giriş yapan diğer hesaplar için satır güvenliği (RLS) boş sonuç döner; sadece sahip görebilir ve değiştirebilir.
+- Şifreleri Neon Auth (Better Auth) hash'leyerek saklar; selfqr şifrelere hiç dokunmaz.
 
 ---
 
@@ -140,6 +152,9 @@ selfqr is a self-hosted, serverless dynamic QR code generator. The site runs on 
 5. **Auth → Configuration → Domains** → add `https://YOUR_USERNAME.github.io`.
 6. In your fork: **Settings → Secrets and variables → Actions → Variables** → add `NEON_DATA_API_URL` = your API URL. Then **Settings → Pages → Source: GitHub Actions**, and run the **Deploy to GitHub Pages** workflow.
 7. Open `https://YOUR_USERNAME.github.io/selfqr/`, create an account. The first account to sign in becomes the owner.
+8. (Recommended) In Neon, **Settings → Better Auth**, turn off **Sign-up with Email** so nobody else can register.
+
+**Security:** the code is public, your data is not. Scanners get a short-lived anonymous token from Neon Auth that can only run `selfqr_resolve`; row-level security hides everything from any account except the owner; passwords are hashed by Neon Auth.
 
 Connect with DataGrip or psql using the connection details from Neon's **Connect** button.
 

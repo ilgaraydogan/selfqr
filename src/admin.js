@@ -536,9 +536,16 @@ async function boot() {
   if (!config.isConfigured) return setupScreen();
   const session = await auth.session();
   if (!session) return authScreen('signin');
+  // Right after sign-up the session token can take a moment to be issued, so
+  // the database may not see the user yet. Retry briefly before deciding.
   let status;
-  try { status = await claimOwner(); } catch (e) { handleError(e); return authScreen('signin'); }
-  if (status !== 'owner') return notOwnerScreen();
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try { status = await claimOwner(); } catch (e) { status = null; if (attempt === 3) { handleError(e); return authScreen('signin'); } }
+    if (status === 'owner' || status === 'not_owner') break;
+    await new Promise((r) => setTimeout(r, 600 * (attempt + 1)));
+  }
+  if (status === 'not_owner') return notOwnerScreen();
+  if (status !== 'owner') return authScreen('signin');
   try { appSettings = await settingsApi.get(); } catch { /* defaults */ }
   ready = true;
   route();
