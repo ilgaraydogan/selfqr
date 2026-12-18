@@ -523,7 +523,8 @@ async function route() {
 let ready = false;
 async function boot() {
   ready = false;
-  if (!config.isConfigured) return setupScreen();
+  // ?setup shows the setup wizard even on a configured site (preview / docs).
+  if (!config.isConfigured || new URLSearchParams(location.search).has('setup')) return setupScreen();
   // Once per browser session, make sure the database side is really set up.
   if (sessionStorage.getItem('selfqr.health') !== config.dataApiUrl) {
     const health = await checkConnection(config.dataApiUrl, config.authUrl).catch(() => null);

@@ -83,7 +83,7 @@ Fork'ladığın repoda:
 
 Birkaç dakika sonra siten `https://KULLANICI_ADIN.github.io/selfqr/` adresinde hazır olur.
 
-> **Kolay yol:** Site henüz bağlı değilken açarsan, bu adımların hepsini kopyala butonlarıyla, senin repo linklerinle ve canlı **bağlantı testi**yle gösteren bir kurulum sihirbazı çıkar. Kurulumda bir şey eksik kalırsa da site hangi adımın eksik olduğunu kırmızıyla gösterir.
+> **Kolay yol:** Site henüz bağlı değilken açarsan, bu adımların hepsini kopyala butonlarıyla, senin repo linklerinle ve canlı **bağlantı testi**yle gösteren bir kurulum sihirbazı çıkar. Kurulumda bir şey eksik kalırsa da site hangi adımın eksik olduğunu kırmızıyla gösterir. Kurulumdan sonra da sihirbazı görmek istersen adresin sonuna `?setup` ekle (ör. `https://KULLANICI_ADIN.github.io/selfqr/?setup`).
 
 ### 7. Sahiplen
 
