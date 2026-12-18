@@ -59,12 +59,13 @@ Sağ üstteki **Fork** butonuna bas. Repo adını değiştirebilirsin, site adre
 
 1. Soldan **SQL Editor**'a gir.
 2. Bu repodaki [`db/setup.sql`](db/setup.sql) dosyasının tamamını kopyalayıp yapıştır → **Run**.
+3. **Data API** sayfasına dönüp **Refresh schema cache**'e bas. Böylece API yeni fonksiyonları hemen görür.
 
-Dosyayı tekrar çalıştırmak güvenlidir, sadece eksik olanları oluşturur.
+Dosyayı tekrar çalıştırmak güvenlidir, sadece eksik olanları oluşturur. 3. adım (Data API) yapılmadan çalıştırılırsa ne yapman gerektiğini söyleyen bir hatayla durur.
 
 ### 5. Siteni Neon Auth'a tanıt
 
-**Auth → Configuration → Domains → Add domain** kısmına sitenin adresini ekle:
+**Settings → Better Auth → Domains → Add domain** kısmına sitenin adresini ekle (sadece alan adı, sonunda `/selfqr` olmadan):
 
 ```
 https://KULLANICI_ADIN.github.io
@@ -78,9 +79,11 @@ Fork'ladığın repoda:
    - Name: `NEON_DATA_API_URL`
    - Value: 3. adımda kopyaladığın API URL
 2. **Settings → Pages → Build and deployment → Source:** **GitHub Actions**
-3. **Actions** sekmesi → **Deploy to GitHub Pages** → **Run workflow**
+3. **Actions** sekmesi → **Deploy to GitHub Pages** → **Run workflow**. Değişkeni ekledikten sonra bu adım şart: site değişkeni sadece derlenirken okur.
 
 Birkaç dakika sonra siten `https://KULLANICI_ADIN.github.io/selfqr/` adresinde hazır olur.
+
+> **Kolay yol:** Site henüz bağlı değilken açarsan, bu adımların hepsini kopyala butonlarıyla, senin repo linklerinle ve canlı **bağlantı testi**yle gösteren bir kurulum sihirbazı çıkar. Kurulumda bir şey eksik kalırsa da site hangi adımın eksik olduğunu kırmızıyla gösterir.
 
 ### 7. Sahiplen
 
@@ -130,7 +133,9 @@ npm run dev
 
 - **Site kurulum rehberini gösteriyor:** `NEON_DATA_API_URL` değişkeni yok ya da yanlış. Değişkeni düzeltip workflow'u yeniden çalıştır.
 - **Giriş yapamıyorum / "invalid origin":** 5. adımdaki domain eksik.
-- **QR okutunca "açılamadı" diyor:** `db/setup.sql` çalıştırılmamış olabilir.
+- **QR okutunca "açılamadı" diyor / "Could not find the function" hatası:** `db/setup.sql` çalıştırılmamış ya da API henüz görmüyor. SQL'i çalıştır, sonra Data API → **Refresh schema cache**.
+- **"Data API is not enabled yet" hatası:** SQL'den önce Data API'yi **Use Neon Auth** ile aç (3. adım).
+- **Değişkeni ekledim ama site hâlâ kurulum ekranında:** Workflow'u yeniden çalıştır (6. adım, 3. madde).
 - **"Bu kurulumun sahibi başka biri":** Başka bir hesapla sahiplenilmiş. Sahipliği sıfırlamak için SQL Editor'da `delete from selfqr_owner;` çalıştır.
 
 ---
@@ -148,9 +153,9 @@ selfqr is a self-hosted, serverless dynamic QR code generator. The site runs on 
 1. **Fork** this repo.
 2. Create a free project at [console.neon.tech](https://console.neon.tech).
 3. **Data API** → tick **Use Neon Auth** → **Enable Data API** → copy the **API URL**.
-4. **SQL Editor** → paste [`db/setup.sql`](db/setup.sql) → **Run**.
-5. **Auth → Configuration → Domains** → add `https://YOUR_USERNAME.github.io`.
-6. In your fork: **Settings → Secrets and variables → Actions → Variables** → add `NEON_DATA_API_URL` = your API URL. Then **Settings → Pages → Source: GitHub Actions**, and run the **Deploy to GitHub Pages** workflow.
+4. **SQL Editor** → paste [`db/setup.sql`](db/setup.sql) → **Run**, then **Data API → Refresh schema cache**.
+5. **Settings → Better Auth → Domains** → add `https://YOUR_USERNAME.github.io` (no path).
+6. In your fork: **Settings → Secrets and variables → Actions → Variables** → add `NEON_DATA_API_URL` = your API URL. Then **Settings → Pages → Source: GitHub Actions**, and run the **Deploy to GitHub Pages** workflow (needed after adding the variable). Opening the site before it is configured shows a setup wizard with copy buttons, links to your own fork and a live connection test.
 7. Open `https://YOUR_USERNAME.github.io/selfqr/`, create an account. The first account to sign in becomes the owner.
 8. (Recommended) In Neon, **Settings → Better Auth**, turn off **Sign-up with Email** so nobody else can register.
 

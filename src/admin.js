@@ -3,6 +3,9 @@ import { config, scanUrl } from './config.js';
 import { t } from './i18n.js';
 import { auth, claimOwner, qrs, settings as settingsApi } from './db.js';
 import { makeQr, qrBlob } from './qr.js';
+import { renderSetup } from './setup.js';
+import { checkConnection } from './health.js';
+import { repoInfo } from './repo.js';
 import {
   h, toast, confirmDialog, sanitizeHtml, isHttpUrl, randomCode,
   localInputToIso, isoToLocalInput, downloadBlob, slug,
@@ -92,21 +95,8 @@ function handleError(err) {
 // ---------------------------------------------------------------------------
 // Setup / auth screens
 // ---------------------------------------------------------------------------
-function setupScreen() {
-  centered(
-    brand(),
-    h('h1', {}, t('setup_title')),
-    h('p', { class: 'muted' }, t('setup_body')),
-    h('ol', { class: 'steps' },
-      h('li', {}, 'Neon → New project (Free)'),
-      h('li', {}, 'Postgres database → Data API → ✓ Use Neon Auth → Enable'),
-      h('li', {}, 'SQL Editor → db/setup.sql → Run'),
-      h('li', {}, 'Auth → Configuration → Domains → ', h('code', {}, location.origin)),
-      h('li', {}, 'GitHub repo → Settings → Secrets and variables → Actions → Variables → ', h('code', {}, 'NEON_DATA_API_URL')),
-      h('li', {}, 'Settings → Pages → Source: GitHub Actions'),
-    ),
-    h('a', { class: 'btn btn-primary', href: `${config.repoUrl}#readme`, target: '_blank', rel: 'noopener' }, t('setup_readme')),
-  );
+function setupScreen(opts) {
+  renderSetup(app, opts);
 }
 
 function authScreen(mode = 'signin') {
@@ -155,7 +145,7 @@ function notOwnerScreen() {
     h('h1', {}, t('not_owner_title')),
     h('p', { class: 'muted' }, t('not_owner_body')),
     h('div', { class: 'row' },
-      h('a', { class: 'btn btn-primary', href: config.repoUrl, target: '_blank', rel: 'noopener' }, 'GitHub'),
+      h('a', { class: 'btn btn-primary', href: repoInfo()?.url || config.repoUrl, target: '_blank', rel: 'noopener' }, 'GitHub'),
       h('button', { class: 'btn btn-ghost', onclick: signOut }, t('nav_signout'))),
   );
 }
@@ -534,6 +524,15 @@ let ready = false;
 async function boot() {
   ready = false;
   if (!config.isConfigured) return setupScreen();
+  // Once per browser session, make sure the database side is really set up.
+  if (sessionStorage.getItem('selfqr.health') !== config.dataApiUrl) {
+    const health = await checkConnection(config.dataApiUrl, config.authUrl).catch(() => null);
+    if (health && !health.ok) {
+      const failed = health.steps.find((x) => !x.ok);
+      if (failed && failed.reason !== 'network') return setupScreen({ configuredUrl: config.dataApiUrl, failedStep: failed.id });
+    }
+    if (health?.ok) sessionStorage.setItem('selfqr.health', config.dataApiUrl);
+  }
   const session = await auth.session();
   if (!session) return authScreen('signin');
   // Right after sign-up the session token can take a moment to be issued, so

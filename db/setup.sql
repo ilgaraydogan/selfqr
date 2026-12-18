@@ -12,6 +12,19 @@
 -- Neon, Data API'yi Neon Auth ile açtığınızda `anonymous` ve
 -- `authenticated` rollerini ve auth.user_id() fonksiyonunu oluşturur.
 
+-- Stop early with a clear message if the Data API is not enabled yet.
+-- Data API henüz açılmadıysa anlaşılır bir mesajla dur.
+do $$
+begin
+  if not exists (select 1 from pg_roles where rolname = 'anonymous')
+     or not exists (select 1 from pg_roles where rolname = 'authenticated')
+     or to_regprocedure('auth.user_id()') is null then
+    raise exception using
+      message = 'selfqr: Data API is not enabled yet / Data API henuz acik degil',
+      hint    = 'Neon Console > Postgres database > Data API > tick "Use Neon Auth" > Enable Data API. Then run this file again.';
+  end if;
+end $$;
+
 -- ---------------------------------------------------------------------
 -- Owner: the first account that signs in to the panel claims the install.
 -- Sahip: panele ilk giriş yapan hesap kurulumun sahibi olur.
