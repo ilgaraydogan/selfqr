@@ -126,9 +126,14 @@ async function main() {
 
   let res;
   try {
+    // The Data API needs a JWT even for public calls. Neon Auth hands out a
+    // short-lived token with role=anonymous, which can only run selfqr_resolve.
+    const tr = await fetch(`${config.authUrl}/token/anonymous`, { credentials: 'omit' });
+    if (!tr.ok) throw new Error(`token HTTP ${tr.status}`);
+    const { token } = await tr.json();
     const r = await fetch(`${config.dataApiUrl}/rpc/selfqr_resolve`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: `Bearer ${token}` },
       body: JSON.stringify({ p_code: code }),
     });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);

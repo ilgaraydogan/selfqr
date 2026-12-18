@@ -167,6 +167,8 @@ create policy owner_read_self on public.selfqr_owner
 -- ---------------------------------------------------------------------
 -- Permissions
 -- ---------------------------------------------------------------------
+grant usage on schema public to anonymous, authenticated;
+
 revoke all on public.qr_codes, public.selfqr_settings, public.selfqr_owner from public;
 revoke all on public.qr_codes, public.selfqr_settings, public.selfqr_owner from anonymous;
 
