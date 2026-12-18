@@ -42,6 +42,8 @@ Arada senin yönettiğin bir sunucu yok. Neon'un Data API'si veritabanını doğ
 
 Sağ üstteki **Fork** butonuna bas. Repo adını değiştirebilirsin, site adresi ona göre olur.
 
+Sonra fork'ladığın repoda **Actions** sekmesine gir ve **I understand my workflows, go ahead and enable them** butonuna bas. GitHub, fork'lanan repolarda otomasyonları güvenlik için kapalı başlatır. Bu adım atlanırsa site hiç yayınlanmaz.
+
 ### 2. Ücretsiz Neon projesi aç
 
 1. [console.neon.tech](https://console.neon.tech) adresinden kayıt ol (GitHub ile giriş yeterli, kart istemiyor).
@@ -131,6 +133,7 @@ npm run dev
 
 ## Sorun giderme
 
+- **Site hiç açılmıyor (404):** Fork'ta Actions etkinleştirilmemiş ya da Pages kaynağı "GitHub Actions" değil. 1. ve 6. adımlara bak.
 - **Site kurulum rehberini gösteriyor:** `NEON_DATA_API_URL` değişkeni yok ya da yanlış. Değişkeni düzeltip workflow'u yeniden çalıştır.
 - **Giriş yapamıyorum / "invalid origin":** 5. adımdaki domain eksik.
 - **QR okutunca "açılamadı" diyor / "Could not find the function" hatası:** `db/setup.sql` çalıştırılmamış ya da API henüz görmüyor. SQL'i çalıştır, sonra Data API → **Refresh schema cache**.
@@ -150,7 +153,7 @@ selfqr is a self-hosted, serverless dynamic QR code generator. The site runs on 
 
 ### Setup (~10 minutes)
 
-1. **Fork** this repo.
+1. **Fork** this repo, then open the **Actions** tab of your fork and click **I understand my workflows, go ahead and enable them** (GitHub disables workflows in forks by default; without this the site is never deployed).
 2. Create a free project at [console.neon.tech](https://console.neon.tech).
 3. **Data API** → tick **Use Neon Auth** → **Enable Data API** → copy the **API URL**.
 4. **SQL Editor** → paste [`db/setup.sql`](db/setup.sql) → **Run**, then **Data API → Refresh schema cache**.
