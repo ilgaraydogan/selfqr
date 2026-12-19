@@ -1,6 +1,8 @@
 import './style.css';
 import { config } from './config.js';
 import { t } from './i18n.js';
+import { asciiQr, asciiLoader } from './ascii.js';
+import { footer } from './chrome.js';
 import { h, sanitizeHtml, isHttpUrl, downloadBlob, slug } from './util.js';
 
 const root = document.getElementById('app');
@@ -9,7 +11,7 @@ const code = decodeURIComponent(location.search.replace(/^\?/, '').split('&')[0]
 function page(...children) {
   root.replaceChildren(h('main', { class: 'center-page' },
     h('div', { class: 'card narrow scan-card' }, ...children),
-    h('p', { class: 'powered' }, h('a', { href: config.repoUrl, target: '_blank', rel: 'noopener' }, t('r_powered')))));
+    footer({ compact: true })));
 }
 
 function message(text, icon = '!') {
@@ -122,7 +124,7 @@ function renderApp(p) {
 async function main() {
   if (!code) return message(t('r_not_found'));
   if (!config.isConfigured) return message(t('r_error'));
-  page(h('div', { class: 'spinner', 'aria-hidden': 'true' }), h('p', { class: 'muted' }, t('r_loading')));
+  page(h('div', { class: 'decode' }, asciiQr({ size: 17 }), h('p', { class: 'decode-label' }, t('r_decoding')), asciiLoader(12)));
 
   let res;
   try {
