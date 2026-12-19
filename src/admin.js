@@ -6,6 +6,8 @@ import { makeQr, qrBlob } from './qr.js';
 import { renderSetup } from './setup.js';
 import { checkConnection } from './health.js';
 import { repoInfo } from './repo.js';
+import { asciiQr } from './ascii.js';
+import { footer, showcase } from './chrome.js';
 import {
   h, toast, confirmDialog, sanitizeHtml, isHttpUrl, randomCode,
   localInputToIso, isoToLocalInput, downloadBlob, slug,
@@ -68,11 +70,21 @@ function shell(active, content) {
           h('button', { class: 'nav-signout', onclick: signOut }, t('nav_signout'))),
       )),
     h('main', { class: 'wrap main' }, content),
+    footer(),
   );
 }
 
 function centered(...children) {
-  app.replaceChildren(h('main', { class: 'center-page' }, h('div', { class: 'card narrow' }, ...children)));
+  app.replaceChildren(
+    h('main', { class: 'center-page' }, h('div', { class: 'card narrow' }, ...children)),
+    footer());
+}
+
+/** Sign-in layout: the form on the left, a short pitch with the ASCII seaside on the right. */
+function split(...children) {
+  app.replaceChildren(
+    h('main', { class: 'auth-page' }, h('div', { class: 'card' }, ...children), showcase()),
+    footer());
 }
 
 async function signOut() {
@@ -129,7 +141,7 @@ function authScreen(mode = 'signin') {
   err,
   submit);
 
-  centered(
+  split(
     brand(),
     h('h1', {}, t(mode === 'signin' ? 'signin_title' : 'signup_title')),
     h('p', { class: 'muted' }, t('signin_hint')),
@@ -384,7 +396,8 @@ async function editorView(id) {
   renderTabs();
   renderFields();
   shell(row ? 'list' : 'create', h('div', {},
-    h('div', { class: 'page-head' }, h('h1', {}, t(row ? 'edit_qr' : 'new_qr'))),
+    h('div', { class: 'page-head' }, h('h1', {}, t(row ? 'edit_qr' : 'new_qr')),
+      row ? null : h('p', { class: 'muted' }, t('new_hint'))),
     h('div', { class: 'editor-grid' }, form, aside)));
   renderPreview();
 }
@@ -400,7 +413,7 @@ function statusOf(r) {
 }
 
 async function listView() {
-  shell('list', h('div', { class: 'page-head' }, h('h1', {}, t('nav_list'))));
+  shell('list', h('div', { class: 'page-head' }, h('h1', {}, t('nav_list')), h('p', { class: 'muted' }, t('list_hint'))));
   let rows;
   try { rows = await qrs.list(); } catch (e) { handleError(e); return; }
 
@@ -408,7 +421,8 @@ async function listView() {
 
   const content = rows.length === 0
     ? h('div', { class: 'card empty' },
-      h('p', {}, t('list_empty')),
+      h('div', { class: 'ascii-box' }, asciiQr({ size: 17 })),
+      h('p', { class: 'empty-art' }, t('empty_art')),
       h('a', { class: 'btn btn-primary', href: '#/create' }, t('list_create_first')))
     : h('div', { class: 'card table-card' }, h('table', { class: 'table' },
       h('thead', {}, h('tr', {},
@@ -493,7 +507,7 @@ function settingsView() {
   }, t('settings_save'));
 
   shell('settings', h('div', {},
-    h('div', { class: 'page-head' }, h('h1', {}, t('settings_title'))),
+    h('div', { class: 'page-head' }, h('h1', {}, t('settings_title')), h('p', { class: 'muted' }, t('settings_hint'))),
     h('div', { class: 'editor-grid' },
       h('div', { class: 'card stack' },
         h('h2', { class: 'eyebrow' }, t('settings_logo')),

@@ -3,6 +3,7 @@ import { currentLang } from './i18n.js';
 import { h } from './util.js';
 import { checkConnection } from './health.js';
 import { repoInfo, UPSTREAM } from './repo.js';
+import { footer } from './chrome.js';
 
 // ---------------------------------------------------------------------------
 // Texts (kept here so the wizard is self-contained)
@@ -397,7 +398,8 @@ export function renderSetup(root, opts = {}) {
     header,
     ...steps.map((s) => s.card),
     h('p', { class: 'setup-foot muted small' },
-      h('a', { href: `${repo?.url || UPSTREAM}#readme`, target: '_blank', rel: 'noopener' }, T.readme, ' ↗'))));
+      h('a', { href: `${repo?.url || UPSTREAM}#readme`, target: '_blank', rel: 'noopener' }, T.readme, ' ↗'))),
+  footer());
   updateProgress();
 
   if (opts.configuredUrl) runTest();
