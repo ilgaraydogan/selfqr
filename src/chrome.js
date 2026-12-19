@@ -2,7 +2,7 @@ import { config } from './config.js';
 import { repoInfo } from './repo.js';
 import { t } from './i18n.js';
 import { h } from './util.js';
-import { asciiQr, typewriter, WORDMARK } from './ascii.js';
+import { seaScene, waveStrip, WORDMARK } from './ascii.js';
 
 const repoUrl = () => repoInfo()?.url || config.repoUrl;
 
@@ -23,6 +23,7 @@ export function footer({ compact = false } = {}) {
       h('span', {}, t('footer_status')));
   }
   return h('footer', { class: 'site-footer' },
+    waveStrip(),
     h('div', { class: 'wrap footer-grid' },
       h('div', { class: 'footer-brand' },
         h('pre', { class: 'wordmark', 'aria-hidden': 'true' }, WORDMARK),
@@ -40,22 +41,16 @@ export function footer({ compact = false } = {}) {
       ])),
     h('div', { class: 'wrap footer-bar' },
       h('span', {}, `© ${new Date().getFullYear()} selfqr · MIT`),
-      h('span', { class: 'footer-status' }, h('i', { class: 'dot', 'aria-hidden': 'true' }), t('footer_status'))));
+      h('span', {}, t('footer_status'))));
 }
 
-/** Dark "terminal" panel with the animated ASCII QR and a typing prompt. */
-export function heroPanel() {
-  const out = h('span', { class: 'type-out' });
-  const panel = h('aside', { class: 'hero', 'aria-hidden': 'true' },
-    h('div', { class: 'hero-bar' }, h('i'), h('i'), h('i'), h('span', {}, 'selfqr ~ zsh')),
-    h('div', { class: 'hero-body' },
-      h('div', { class: 'hero-qr' }, asciiQr({ size: 25 }), h('div', { class: 'hero-scan' })),
-      h('p', { class: 'hero-prompt' }, h('span', { class: 'ps' }, '$ '), out, h('span', { class: 'caret' }))));
-  typewriter(out, [t('hero_l1'), t('hero_l2'), t('hero_l3'), t('hero_l4')]);
-  return panel;
-}
-
-/** Breadcrumb-style label shown above page titles, e.g. ~/selfqr/list */
-export function crumb(path) {
-  return h('p', { class: 'crumb' }, h('span', { 'aria-hidden': 'true' }, '~/selfqr/'), path);
+/** Sign-in side panel: short pitch, the animated ASCII seaside and three benefits. */
+export function showcase() {
+  const tick = '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="currentColor" opacity=".16"/><path d="M5.8 10.4l2.8 2.8 5.6-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const item = (key) => h('li', {}, h('span', { class: 'tick', html: tick }), t(key));
+  return h('aside', { class: 'showcase' },
+    h('h2', {}, t('show_title')),
+    h('p', { class: 'muted' }, t('show_sub')),
+    h('div', { class: 'scene', 'aria-hidden': 'true' }, seaScene()),
+    h('ul', { class: 'benefits' }, item('show_b1'), item('show_b2'), item('show_b3')));
 }

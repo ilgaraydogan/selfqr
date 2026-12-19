@@ -7,7 +7,7 @@ import { renderSetup } from './setup.js';
 import { checkConnection } from './health.js';
 import { repoInfo } from './repo.js';
 import { asciiQr } from './ascii.js';
-import { footer, heroPanel, crumb } from './chrome.js';
+import { footer, showcase } from './chrome.js';
 import {
   h, toast, confirmDialog, sanitizeHtml, isHttpUrl, randomCode,
   localInputToIso, isoToLocalInput, downloadBlob, slug,
@@ -80,10 +80,10 @@ function centered(...children) {
     footer());
 }
 
-/** Sign-in layout: the form on the left, animated ASCII terminal on the right. */
+/** Sign-in layout: the form on the left, a short pitch with the ASCII seaside on the right. */
 function split(...children) {
   app.replaceChildren(
-    h('main', { class: 'auth-page' }, h('div', { class: 'card' }, ...children), heroPanel()),
+    h('main', { class: 'auth-page' }, h('div', { class: 'card' }, ...children), showcase()),
     footer());
 }
 
@@ -396,7 +396,7 @@ async function editorView(id) {
   renderTabs();
   renderFields();
   shell(row ? 'list' : 'create', h('div', {},
-    h('div', { class: 'page-head' }, crumb(row ? `edit/${row.code}` : 'create'), h('h1', {}, t(row ? 'edit_qr' : 'new_qr')),
+    h('div', { class: 'page-head' }, h('h1', {}, t(row ? 'edit_qr' : 'new_qr')),
       row ? null : h('p', { class: 'muted' }, t('new_hint'))),
     h('div', { class: 'editor-grid' }, form, aside)));
   renderPreview();
@@ -413,7 +413,7 @@ function statusOf(r) {
 }
 
 async function listView() {
-  shell('list', h('div', { class: 'page-head' }, crumb('list'), h('h1', {}, t('nav_list')), h('p', { class: 'muted' }, t('list_hint'))));
+  shell('list', h('div', { class: 'page-head' }, h('h1', {}, t('nav_list')), h('p', { class: 'muted' }, t('list_hint'))));
   let rows;
   try { rows = await qrs.list(); } catch (e) { handleError(e); return; }
 
@@ -507,7 +507,7 @@ function settingsView() {
   }, t('settings_save'));
 
   shell('settings', h('div', {},
-    h('div', { class: 'page-head' }, crumb('settings'), h('h1', {}, t('settings_title')), h('p', { class: 'muted' }, t('settings_hint'))),
+    h('div', { class: 'page-head' }, h('h1', {}, t('settings_title')), h('p', { class: 'muted' }, t('settings_hint'))),
     h('div', { class: 'editor-grid' },
       h('div', { class: 'card stack' },
         h('h2', { class: 'eyebrow' }, t('settings_logo')),
